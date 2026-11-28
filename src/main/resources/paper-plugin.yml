@@ -1,0 +1,54 @@
+name: ExileBounty
+version: '${version}'
+main: io.github.itskorvael.exilebounty.ExileBountyPlugin
+loader: io.github.itskorvael.exilebounty.ExileBountyPluginLoader
+api-version: '${apiVersion}'
+description: Player bounties, exile into the Nether, and the entry/exit portals that gate it.
+authors:
+  - Antonio
+
+# Optional: GeoEconomy gives every bounty its own currency; Vault is a single-currency fallback;
+# without either the plugin pays bounties in an item (economy.item).
+dependencies:
+  server:
+    GeoEconomy:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Vault:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+# Commands are registered at runtime through the Paper/Brigadier lifecycle API.
+
+permissions:
+  exilebounty.admin:
+    description: Grants every ExileBounty administrative permission.
+    default: op
+    children:
+      exilebounty.exile: true
+      exilebounty.gate: true
+      exilebounty.bounty.admin: true
+      exilebounty.bypass: true
+  exilebounty.bounty.place:
+    description: Place and cancel bounties.
+    default: true
+  exilebounty.bounty.view:
+    description: List and check bounties.
+    default: true
+  exilebounty.bounty.admin:
+    description: Void bounties, hand out writs.
+    default: op
+  exilebounty.writ.craft:
+    description: Craft a Writ of Exile.
+    default: true
+  exilebounty.exile:
+    description: Exile / release players and manage the exile arrival point.
+    default: op
+  exilebounty.gate:
+    description: Create, register, move and remove entry/exit gates.
+    default: op
+  exilebounty.bypass:
+    description: Ignore exile restrictions (teleport / command / portal blocks) and gate protection.
+    default: op

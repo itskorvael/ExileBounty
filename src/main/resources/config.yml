@@ -1,0 +1,145 @@
+# ExileBounty configuration. Messages live in messages.yml.
+
+economy:
+  # Where bounty money lives:
+  #   GEOECONOMY = GeoEconomy: every bounty is in ONE of its currencies, chosen by whoever places it.
+  #                A bounty's pool is held in an escrow account inside GeoEconomy; fees and penalties go to
+  #                the bank of the bounty's currency (the issuer's treasury) instead of being destroyed.
+  #   VAULT      = classic Vault: a single currency, fees are destroyed.
+  #   ITEM       = pay in `item` (no economy plugin needed): a single currency, fees are destroyed.
+  #   AUTO       = GeoEconomy if installed, else Vault, else item.
+  provider: GEOECONOMY
+  item: DIAMOND
+
+bounty:
+  min-amount: 5
+  max-amount: 100000
+  # Percent of the placed amount charged on top and burned (an economy sink).
+  placement-fee-percent: 7
+  # Percent of your own contribution that is burned if you /bounty cancel it.
+  cancel-penalty-percent: 25
+  # Bounties that nobody claims are refunded after this many days.
+  # The clock does not run while the target is exiled.
+  expiry-days: 14
+  # Mode used when a new bounty is placed without naming one: KILL, CAPTURE or EITHER.
+  #   KILL    paid on a plain PvP kill
+  #   CAPTURE paid only when the target is exiled with a Writ of Exile
+  #   EITHER  paid on a kill; a kill made while holding a writ also exiles the target
+  default-mode: EITHER
+  # Whoever places a capture or either bounty may choose how long a captured target must stay in the exile world before an exit
+  # gate lets them out: /bounty place <player> <amount> [currency] [mode] sentence 3h, or the clock in the bounty menu. Only
+  # time spent online counts. It can't be shorter than writ.min-sentence-minutes or longer than this many hours.
+  max-sentence-hours: 6
+  # A capture or either bounty can exile someone, so its placement fee is higher: this much is added to the percentage...
+  capture-extra-fee-percent: 5
+  # ...and this much more for every hour of sentence above writ.min-sentence-minutes. (Joining a bounty costs what that bounty
+  # costs, whoever started it.) The whole fee is never more than 100%.
+  sentence-extra-fee-percent-per-hour: 2
+  # Used when a player doesn't name a currency: /bounty place <player> <amount>. Blank = use the one currency
+  # they hold, if they only hold one, otherwise ask them to say which.
+  default-currency: ""
+  # Anonymous bounties: /bounty place <player> <amount> [currency] [mode] anonymous (or the toggle in the bounty menu) keeps
+  # the funder's name out of the funder list and out of announcements. Staff can still see it (/bounty funders <id>).
+  anonymous:
+    enabled: true
+    # Added to the placement fee for an anonymous bounty.
+    extra-fee-percent: 10
+  # Broadcast new bounties and payouts once they are this big (0 = always, -1 = never).
+  #   announce-threshold:      for single-currency economies (Vault / item): an amount.
+  #   announce-supply-percent: for GeoEconomy, where a flat number means different things in different
+  #                            currencies: a percentage of the bounty currency's total supply.
+  announce-threshold: 25
+  announce-supply-percent: 0.05
+
+# Anti-abuse rules applied to every claim.
+rules:
+  pair-cooldown-hours: 12
+  min-target-playtime-minutes: 60
+  block-contributor-claims: true
+  block-same-ip-claims: true
+  # A hunter is paid at most this many times on the same target within pair-window-days (0 = no limit).
+  max-claims-per-pair: 3
+  pair-window-days: 7
+  # Refuse a claim when the hunter connects from the same address as someone who funded the bounty.
+  block-funder-ip-claims: true
+  # Refuse a claim on a hunter who collected on the target within this many hours (two players trading kills).
+  block-traded-kills: true
+  traded-kills-hours: 24
+  # A hunter is paid at most this many bounties an hour (0 = no limit).
+  max-claims-per-hour: 6
+  # Tell staff who are online (exilebounty.bounty.admin) when a claim is refused for one of the reasons above.
+  notify-staff: true
+
+writ:
+  # The item a Writ of Exile is made of (it carries a hidden tag, so only genuine writs count).
+  material: PAPER
+  # true  = a writ only works on a target with an active CAPTURE/EITHER bounty.
+  # false = a writ exiles anyone you kill with it in your inventory.
+  require-bounty: true
+  # Someone exiled with a writ cannot leave through an exit gate before they have spent this many minutes online in exile
+  # (the clock stands still while they are logged off). If exile.min-sentence-minutes is longer, that one applies instead;
+  # staff exiles (/exile) only use the exile section's.
+  min-sentence-minutes: 60
+  # How players make a writ. Shown in the recipe book; `shape` is a crafting-grid
+  # layout (1-3 rows of 1-3 characters, space = empty) using the letters below.
+  # Default: a ring of paper around an ender pearl, with obsidian underneath.
+  recipe:
+    enabled: true
+    shape:
+      - "PPP"
+      - "PEP"
+      - "POP"
+    ingredients:
+      P: PAPER
+      E: ENDER_PEARL
+      O: OBSIDIAN
+
+exile:
+  # World players are exiled into. Blank = the first NETHER-environment world.
+  world: ""
+  # Exiled players cannot leave before they have spent this many minutes online in exile, even through an exit gate.
+  min-sentence-minutes: 0
+  # After leaving exile the player cannot be claimed for a bounty for this long.
+  release-immunity-hours: 6
+  # Commands blocked while exiled (first word, no slash; plugin prefixes are stripped).
+  blocked-commands:
+    - home
+    - homes
+    - spawn
+    - warp
+    - tpa
+    - tpahere
+    - tpaccept
+    - back
+    - rtp
+    - sethome
+    - kill
+    - suicide
+
+gates:
+  # Entry portals (overworld -> Nether) are open to everybody. Exit portals (Nether -> overworld)
+  # are the only way out for an exile and, by default, an ordinary exit for everybody else too.
+  exit:
+    # false = exit portals work for exiles only.
+    allow-non-exiled: true
+    # Price an exiled player pays to use an exit portal (0 = free).
+    toll: 0
+    # With GeoEconomy, the currency the toll is charged in (it goes into that currency's bank). Required if toll > 0.
+    toll-currency: ""
+  # Ambient particles so the two gate types are easy to tell apart.
+  particles: true
+  # Players further than this many blocks from a gate don't get its particles.
+  particle-range: 32
+
+menu:
+  # The bounty menu's amount buttons spend these percentages of what a player holds of the currency
+  # (fee included), up to three. A fourth button always spends everything.
+  amount-percents: [10, 25, 50]
+
+backups:
+  # Copies of the database in plugins/ExileBounty/backups, made when the server starts and then every interval-hours; only the
+  # newest keep are kept. Restore by stopping the server and replacing exilebounty.db with the copy (restore GeoEconomy's at
+  # the same point in time, because bounties are held in GeoEconomy's escrow). /exile backup makes one now.
+  enabled: true
+  interval-hours: 6
+  keep: 10
